@@ -1,0 +1,57 @@
+version: '3.8'  # Version de Docker Compose
+
+services:
+  kafka:  # Nom du service (tu peux changer le nom)
+    image: confluentinc/cp-kafka:7.8.7  # Image Kafka prête à l'emploi
+    container_name: kafka  # Nom du container Docker
+
+    ports:
+      - "9092:9092"  # Ouvre le port 9092 pour accéder à Kafka depuis ton PC
+
+    environment:
+
+      # Active Kafka sans Zookeeper (mode KRaft)
+      KAFKA_KRAFT_BROKER: "true"
+
+      # Identifiant unique du cluster Kafka (comme un ID)
+      CLUSTER_ID: '1L6g7nGhU-eAKfL--X25wo'
+
+      # Numéro du serveur Kafka (ici tu n’as qu’un seul → 1)
+      KAFKA_NODE_ID: 1
+
+      # Rôles de Kafka :
+      # broker = gère les messages
+      # controller = gère le fonctionnement interne
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # Définit le controller :
+      # 1 = ID du serveur
+      # kafka = nom du service
+      # 9093 = port interne
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+
+      # Nombre de copies des données (1 car tu as un seul serveur)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      # Kafka écoute sur 2 ports :
+      # 9092 → pour les applications
+      # 9093 → pour lui-même (controller)
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+
+      # Adresse que Kafka donne aux applications pour se connecter
+      # ici → localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+
+      # Indique que le controller utilise le listener CONTROLLER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      # Dossier où Kafka stocke les messages
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+
+    volumes:
+      # Permet de sauvegarder les données même si le container s’arrête
+      - kafka_kraft:/var/lib/kafka/data
+
+# Déclaration du volume (espace de stockage Docker)
+volumes:
+  kafka_kraft:
